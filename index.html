@@ -19,13 +19,28 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Crect width='38' height='38' rx='7' fill='%23121110'/%3E%3Cpath d='M19 17v-2a3 3 0 1 0-3-3M19 17l13 10H6z' fill='none' stroke='%23cda65f' stroke-width='2.2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&amp;family=Cormorant+Garamond:wght@500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="style.css">
+<script src="app.js" defer blocking="render"></script>
+<script type="module" src="fx.js"></script>
 </head>
 <body data-page="index">
 <main id="main">
 
-<section class="hero">
-  <div class="hero-img"><img src="img/phone.jpg" alt="دشداشة بيضاء وبدلة مغلفتين وجاهزتين للتوصيل" width="988" height="1007" fetchpriority="high"></div>
+<section class="hero home">
+  <div class="hero-img" data-depth="img/hero-depth.jpg"><img src="img/hero.jpg" alt="دشداشة بيضاء وبدلة مغلفتين وجاهزتين للتوصيل" width="988" height="1007" fetchpriority="high"></div>
+  <div class="ph-wrap" role="img" aria-label="مثال على طلب استلام مرسل بالواتساب">
+    <div class="ph" aria-hidden="true">
+      <i style="--k:7"></i><i style="--k:6"></i><i style="--k:5"></i><i style="--k:4"></i><i style="--k:3"></i><i style="--k:2"></i><i style="--k:1"></i>
+      <div class="ph-face"><div class="chat" data-at="5">
+        <div class="chat-top"><span class="ava"><svg viewBox="0 0 38 26"><path d="M19 11V9a3 3 0 1 0-3-3"/><path d="M19 11l16 11.500H3z"/></svg></span><b>مصبغة كان</b></div>
+        <p class="b me" style="--s:1">السلام عليكم، أبي أطلب استلام غسيل.<br>• دشداشة: 5<br>• غترة: 3 (نشا وسط)<br>المنطقة: الفنطاس</p>
+        <p class="b typing"><span></span><span></span><span></span></p>
+        <p class="b" style="--s:3">وعليكم السلام، حياك الله. نمر عليك ونستلم.</p>
+        <p class="b shot" style="--s:5"><img src="img/rail.jpg" alt="" width="988" height="677" loading="lazy">ملابسك جاهزة</p>
+      </div></div>
+    </div>
+  </div>
   <div class="wrap">
     <h1><span class="w" style="--n:0">غسيلك</span> <span class="w" style="--n:1">علينا،</span><em><span class="w" style="--n:2">ووقتك</span> <span class="w" style="--n:3">لك.</span></em></h1>
     <p>نستلم ملابسك من باب بيتك، نغسلها ونكويها، ونرجعها لك جاهزة على العلاقة.</p>
@@ -43,33 +58,45 @@
   <li><b><span class="num" style="color:inherit;font-size:inherit">4.3</span> من 5</b><span>تقييمنا على قوقل ماب</span></li>
 </ul></div></section>
 
-<section class="sec linen"><div class="wrap">
-  <div class="head" data-aos><h2>كل قطعة ولها طريقتها</h2><p class="lead">من دشداشة الدوام إلى فستان العرس وسجادة الصالة.</p></div>
-  <ul class="svc" id="svc"></ul>
-</div></section>
+<section class="sec linen svc-sec">
+  <div class="wrap head rail-head" data-aos>
+    <div><h2>كل قطعة ولها طريقتها</h2><p class="lead">من دشداشة الدوام إلى فستان العرس وسجادة الصالة.</p></div>
+    <div class="rail-btns"><button type="button" aria-label="القطع السابقة" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" aria-label="القطع التالية"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  </div>
+  <div class="rail-box"><ul class="rail" id="svc" tabindex="0" aria-label="خدماتنا"></ul></div>
+</section>
 
-<section class="sec dark"><div class="wrap split">
-  <div data-aos>
-    <h2>ثلاث خطوات،<br>وما تطلع من البيت</h2>
+<section class="dark story"><div class="wrap split">
+  <div class="story-txt">
+    <h2 data-aos>ثلاث خطوات،<br>وما تطلع من البيت</h2>
     <ol class="steps">
-      <li><b>1</b><div><h3>أرسل لنا رسالة</h3><p>اكتب القطع ومنطقتك بالواتساب، أو اتصل.</p></div></li>
+      <li class="on"><b>1</b><div><h3>أرسل لنا رسالة</h3><p>اكتب القطع ومنطقتك بالواتساب، أو اتصل.</p></div></li>
       <li><b>2</b><div><h3>نمر عليك ونستلم</h3><p>نوصل الفنطاس، العقيلة، أبو فطيرة، والمسايل.</p></div></li>
       <li><b>3</b><div><h3>ترجع لك جاهزة</h3><p>مغسولة ومكوية ومغلفة، تعلقها بالكبت على طول.</p></div></li>
     </ol>
   </div>
-  <div class="pic" data-aos style="--d:1;aspect-ratio:1/1"><img src="img/van.jpg" alt="سيارة توصيل مفتوحة وفيها ملابس معلقة أمام بيت" loading="lazy" width="988" height="685"></div>
+  <div class="deck-box"><div class="deck">
+    <figure data-pos="0"><img src="img/phone.jpg" style="object-position:38% 82%;scale:1.35;transform-origin:52% 78%" alt="تلفون قدام ملابس نظيفة ومغلفة" loading="lazy" width="988" height="1007"></figure>
+    <figure data-pos="1"><img src="img/van.jpg" alt="سيارة توصيل مفتوحة وفيها ملابس معلقة أمام بيت" loading="lazy" width="988" height="685"></figure>
+    <figure data-pos="2"><img src="img/handover.jpg" style="object-position:55% 16%" alt="يد تسلم دشداشة وبدلة مغلفتين عند باب بيت" loading="lazy" width="988" height="680"></figure>
+  </div></div>
 </div></section>
 
-<section class="sec paper"><div class="wrap split">
-  <div class="pic" data-aos style="aspect-ratio:5/4"><img src="img/starch.jpg" alt="رش النشا على غترة بيضاء مع مكواة بخار" loading="lazy" width="988" height="699"></div>
-  <div data-aos style="--d:1">
+<section class="paper starch"><div class="starch-in">
+  <div class="cloth" id="cloth"><img src="img/starch.jpg" alt="غترة بيضاء ينرش عليها النشا مع مكواة بخار" loading="lazy" width="988" height="699"></div>
+  <div class="starch-txt" data-aos>
     <h2>كيف تحب نشا غترتك؟</h2>
-    <form class="pick" id="pick" aria-label="درجة النشا">
-      <label><input type="radio" name="s" value="خفيف"><span>خفيف</span></label>
-      <label><input type="radio" name="s" value="وسط" checked><span>وسط</span></label>
-      <label><input type="radio" name="s" value="ثقيل"><span>ثقيل</span></label>
+    <p class="lead">اختر الدرجة وشوف القماش شلون يتغير.</p>
+    <form id="pick" aria-label="درجة النشا">
+      <div class="pick">
+        <label><input type="radio" name="s" value="خفيف"><span>خفيف</span></label>
+        <label><input type="radio" name="s" value="وسط" checked><span>وسط</span></label>
+        <label><input type="radio" name="s" value="ثقيل"><span>ثقيل</span></label>
+        <i class="thumb" aria-hidden="true"></i>
+      </div>
+      <p class="pick-out" id="pick-out" aria-live="polite"></p>
+      <div class="cloth-pick"><label><input type="radio" name="cloth" value="white" checked><span>غترة بيضا</span></label><label><input type="radio" name="cloth" value="red"><span>شماغ أحمر</span></label></div>
     </form>
-    <p class="pick-out" id="pick-out" aria-live="polite"></p>
     <a class="btn btn-dark" id="pick-go" href="contact.html">اطلبها بهالنشا</a>
   </div>
 </div></section>
@@ -78,7 +105,7 @@
   <div class="pack" data-aos>
     <div class="pack-txt">
       <h2>اشترك مرة، وارتاح الشهر كله</h2>
-      <p class="pack-price">من 20 إلى 50 <small>دينار</small></p>
+      <p class="pack-price">من <span data-count="20">20</span> إلى <span data-count="50">50</span> <small>دينار</small></p>
       <ul class="ticks">
         <li data-icon="check">رصيد إضافي فوق قيمة الباقة</li>
         <li data-icon="check">حقيبة خاصة للمشترك</li>
@@ -86,24 +113,24 @@
       </ul>
       <div class="btns"><a class="btn btn-gold" href="#" data-wa="السلام عليكم، أبي تفاصيل باقات الاشتراك.">اسأل عن الباقات</a></div>
     </div>
-    <img src="img/rail.jpg" alt="صف ملابس نظيفة معلقة ومعاها حقيبة ملابس سوداء" loading="lazy" width="988" height="677">
+    <div class="pic"><img src="img/rail.jpg" alt="صف ملابس نظيفة معلقة ومعاها حقيبة ملابس سوداء" loading="lazy" width="988" height="677"></div>
   </div>
 </div></section>
 
 <section class="sec linen"><div class="wrap rate">
   <div data-aos>
-    <div class="rate-n num">4.3</div>
+    <div class="rate-n num" data-count="4.3">4.3</div>
     <p>من 26 مراجعة على قوقل ماب</p>
     <a class="more" href="https://www.google.com/maps?ftid=0x3fcf0be69d488bbf:0x418b5a9d5c8f9150&amp;hl=ar">اقرأ المراجعات</a>
   </div>
-  <blockquote data-aos style="--d:1">«جربت كل المصابغ مافي احسن من هاذي المصبغه»<cite>من مراجعة زبون على قوقل ماب، ديسمبر 2026. أكثر كلمة تتكرر بالمراجعات: نظافة.</cite></blockquote>
+  <blockquote>«جربت كل المصابغ مافي احسن من هاذي المصبغه»<cite>من مراجعة زبون على قوقل ماب، ديسمبر 2026. أكثر كلمة تتكرر بالمراجعات: نظافة.</cite></blockquote>
 </div></section>
 
 <section class="end">
   <img src="img/shop.jpg" alt="واجهة مصبغة مضاءة بالليل" loading="lazy" width="988" height="683">
   <div class="wrap" data-aos>
     <h2>الساعة 3 الفجر؟<br>إي، مفتوحين.</h2>
-    <p class="lead">الفنطاس، قطعة 1، شارع 1، مقابل مستشفى لندن.</p>
+    <p class="lead"><span id="now"></span>الفنطاس، قطعة 1، شارع 1، مقابل مستشفى لندن.</p>
     <div class="btns">
       <a class="btn btn-gold" href="contact.html">اطلب الاستلام</a>
       <a class="btn btn-line" href="https://www.google.com/maps?ftid=0x3fcf0be69d488bbf:0x418b5a9d5c8f9150&amp;hl=ar">افتح الخريطة</a>
@@ -112,6 +139,5 @@
 </section>
 
 </main>
-<script src="app.js"></script>
 </body>
 </html>

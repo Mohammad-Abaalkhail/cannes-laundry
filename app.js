@@ -18,7 +18,6 @@ const SHOP = {
 const ICON = {
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8.300 18.800z"/><path d="M9 9.200c.2 3 2.800 5.600 5.800 5.800l1-1.700-2.100-1-.9.900a5 5 0 0 1-2-2l.9-.9-1-2.100z"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
   tub: '<path d="M3 7l2 12h14l2-12"/><path d="M3 9c2-1.600 4-1.600 6 0s4 1.600 6 0 4-1.600 6 0"/>',
   iron: '<path d="M3 18h18l-2-9H9"/><path d="M3 18c0-4.500 3-6.500 7-6.500h9.500"/>',
@@ -60,11 +59,12 @@ const LOGO = `<a class="logo" href="index.html" aria-label="مصبغة كان، 
 document.body.insertAdjacentHTML('afterbegin', `
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
 <header class="hdr"><div class="wrap">${LOGO}
-  <button class="burger" aria-label="القائمة" aria-expanded="false" aria-controls="nav">${icon('menu')}</button>
+  <button class="burger" aria-label="افتح القائمة" aria-expanded="false" aria-controls="nav"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
   <nav class="nav" id="nav" aria-label="القائمة الرئيسية">${NAV.map(([p, t]) => `<a href="${p}.html"${p === 'contact' ? ' class="only-m"' : ''}${p === page ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
   <a class="hdr-tel" href="tel:+965${SHOP.tel}">${icon('phone')}<span class="num">${SHOP.telShow}</span></a>
   <a class="btn btn-gold" href="contact.html">اطلب الاستلام</a>
-</div></header>`);
+</div></header>
+<div class="scrim"></div>`);
 
 document.body.insertAdjacentHTML('beforeend', `
 <footer class="ftr"><div class="wrap">
@@ -84,7 +84,17 @@ document.body.insertAdjacentHTML('beforeend', `
 
 const burger = document.querySelector('.burger');
 const nav = document.querySelector('.nav');
-burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.classList.toggle('open')));
+const menu = (open) => {
+  document.documentElement.classList.toggle('menu-open', open);
+  burger.setAttribute('aria-expanded', open);
+  burger.setAttribute('aria-label', open ? 'سكر القائمة' : 'افتح القائمة');
+};
+burger.addEventListener('click', () => menu(burger.getAttribute('aria-expanded') !== 'true'));
+document.querySelector('.scrim').addEventListener('click', () => menu(false));
+nav.addEventListener('click', (e) => { if (e.target.closest('[aria-current]')) { e.preventDefault(); menu(false); scrollTo({ top: 0, behavior: 'smooth' }); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { menu(false); burger.focus(); } });
+matchMedia('(min-width: 861px)').addEventListener('change', () => menu(false));
+addEventListener('pageshow', (e) => { if (e.persisted) menu(false); });
 
 document.querySelectorAll('[data-icon]').forEach((e) => e.insertAdjacentHTML('afterbegin', icon(e.dataset.icon)));
 document.querySelectorAll('[data-wa]').forEach((e) => { e.href = wa(e.dataset.wa); });
@@ -92,12 +102,23 @@ document.querySelectorAll('[data-wa]').forEach((e) => { e.href = wa(e.dataset.wa
 /* Services */
 const tag = (s) => `<span class="tag" aria-hidden="true">${s.tags.map((t) => icon(t, '')).join('')}</span>`;
 const cards = document.querySelector('#svc');
-if (cards) cards.innerHTML = SERVICES.map((s, i) => `<li data-aos style="--d:${i % 3}"><a href="services.html#${s.id}"><figure><img src="img/${s.img}.jpg" alt="${s.alt}" loading="lazy" width="988" height="780"></figure>${tag(s)}<h3>${s.name}</h3><p>${s.text}</p></a></li>`).join('');
+if (cards) cards.innerHTML = SERVICES.map((s) => `<li class="hang"><a href="services.html#${s.id}" data-id="${s.id}" draggable="false"><svg class="hook" viewBox="0 0 120 74" aria-hidden="true"><path d="M60 40V28a10 10 0 1 0-10-10"/><path d="M60 40L114 68H6z"/></svg><figure><img src="img/${s.img}.jpg" alt="${s.alt}" loading="lazy" width="988" height="780" draggable="false"></figure>${tag(s)}<h3>${s.name}</h3><p>${s.text}</p></a></li>`).join('');
 const rows = document.querySelector('#rows');
 if (rows) {
   rows.innerHTML = SERVICES.map((s) => `<article class="row" id="${s.id}" data-aos><div class="pic"><img src="img/${s.img}.jpg" alt="${s.alt}" loading="lazy" width="988" height="780"></div><div>${tag(s)}<h2>${s.name}</h2><p>${s.more}</p><a class="more" href="contact.html?item=${s.id}">أضفها لطلبك</a></div></article>`).join('');
-  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' });
 }
+
+/* Small garments for the order rail */
+const WEAR = {
+  thobe: '<path d="M22 24l8-3 8 3 11 7-4 13-5-2v38H20V42l-5 2-4-13z" fill="#f4eee2"/><path d="M30 21v26M26 23l4 4 4-4" stroke="#b9ae9e"/>',
+  ghutra: '<path d="M10 27l20-7 20 7-4 40-8-5-8 8-8-8-8 5z" fill="#f4eee2"/><path d="M14 36l32 0M15 46h30M16 56h28M22 25v37M30 22v46M38 25v37" stroke="#a81f2b" stroke-width="2.4" stroke-dasharray="3 2.4"/>',
+  suit: '<path d="M21 24l9-3 9 3 11 6-3 34-7-1v9H20v-9l-7 1-3-34z" fill="#4a4f5c"/><path d="M24 23l6 18 6-18-6-2z" fill="#f4eee2"/><path d="M30 41v29M30 25v12" stroke="#cda65f"/>',
+  dress: '<path d="M22 24l5 3h6l5-3 1 18 12 34H9l12-34z" fill="#9c5a63"/><path d="M21 42h18M30 46v28M25 48l-6 26M35 48l6 26" stroke="#e2c282" stroke-width="1.2"/>',
+  blanket: '<path d="M11 28q19-9 38 0v38H11z" fill="#8c8375"/><path d="M11 58h38M11 62h38M30 24v42" stroke="#5d564c"/>',
+  carpet: '<path d="M13 28q17-7 34 0v40H13z" fill="#7a3a2b"/><path d="M18 33h24v28H18zM30 38l7 9-7 9-7-9z" stroke="#e2c282" fill="none"/><path d="M15 68v5M20 68v5M25 68v5M30 68v5M35 68v5M40 68v5M45 68v5" stroke="#eee7da"/>',
+};
+const garment = (k) => `<svg viewBox="0 0 60 84" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6"><path d="M30 17v-5a4 4 0 1 0-4-4" stroke="#cda65f" stroke-width="2"/><path d="M30 17l20 11H10z" stroke="#cda65f" stroke-width="2"/>${WEAR[k]}</svg>`;
 
 /* Starch picker */
 const STARCH = {
@@ -110,8 +131,9 @@ if (pick) {
   const out = document.querySelector('#pick-out');
   const go = document.querySelector('#pick-go');
   const sync = () => {
-    const v = pick.querySelector(':checked').value;
+    const v = pick.querySelector('[name=s]:checked').value;
     out.textContent = STARCH[v];
+    pick.style.setProperty('--at', [...pick.querySelectorAll('[name=s]')].findIndex((r) => r.checked));
     go.href = `contact.html?item=ghutra&starch=${encodeURIComponent(v)}`;
   };
   pick.addEventListener('change', sync);
@@ -132,8 +154,32 @@ if (order) {
   const val = (name) => order.querySelector(`[name=${name}]:checked`)?.value;
   const bubble = document.querySelector('#bubble');
   const send = document.querySelector('#send');
+  const mini = document.querySelector('#mini');
+  const MAX = 9;
+  const hangUp = () => {
+    const all = ITEMS.flatMap(([k]) => Array.from({ length: n[k] }, (_, i) => `${k}-${i}`));
+    const turn = (key) => Number(key.split('-')[1]);
+    const keep = new Set([...all].sort((x, y) => turn(x) - turn(y)).slice(0, MAX)); // every kind gets a hanger before any kind repeats
+    mini.querySelectorAll('.mh:not(.out)').forEach((e) => { if (!keep.has(e.dataset.key)) { e.classList.add('out'); setTimeout(() => e.remove(), 320); } });
+    all.filter((key) => keep.has(key)).forEach((key) => {
+      if (mini.querySelector(`.mh[data-key="${key}"]:not(.out)`)) return;
+      const e = document.createElement('span');
+      e.className = 'mh';
+      e.dataset.key = key;
+      e.innerHTML = garment(key.split('-')[0]);
+      const after = [...mini.querySelectorAll('.mh:not(.out)')].find((x) => all.indexOf(x.dataset.key) > all.indexOf(key));
+      mini.insertBefore(e, after || null);
+    });
+    mini.dataset.more = all.length > MAX ? `+${all.length - MAX}` : '';
+    mini.classList.toggle('none', !all.length);
+  };
   const draw = () => {
-    ITEMS.forEach(([k]) => { order.querySelector(`[data-o=${k}]`).textContent = n[k]; });
+    ITEMS.forEach(([k]) => {
+      const o = order.querySelector(`[data-o=${k}]`);
+      if (o.textContent !== String(n[k])) { o.textContent = n[k]; o.classList.remove('pop'); void o.offsetWidth; o.classList.add('pop'); }
+      o.closest('li').classList.toggle('has', n[k] > 0);
+    });
+    hangUp();
     order.querySelector('#starch').hidden = !n.ghutra;
     const lines = ITEMS.filter(([k]) => n[k]).map(([k, t]) => `• ${t}: ${n[k]}${k === 'ghutra' ? ` (نشا ${val('starch')})` : ''}`);
     const name = order.querySelector('[name=who]').value.trim();
@@ -166,6 +212,33 @@ if (biz) {
   biz.addEventListener('submit', (e) => e.preventDefault());
   draw();
 }
+
+/* The time in Kuwait right now, for the closing line. The shop never closes. */
+const nowEl = document.querySelector('#now');
+if (nowEl) {
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuwait', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number);
+  const part = h < 3 ? 'بالليل' : h < 6 ? 'الفجر' : h < 12 ? 'الصبح' : h < 15 ? 'الظهر' : h < 18 ? 'العصر' : 'المسا';
+  nowEl.innerHTML = `الحين الساعة <span class="num">${h % 12 || 12}:${String(m).padStart(2, '0')}</span> ${part}، والباب مفتوح.<br>`;
+}
+
+/* Page change: the picture you press travels to its place on the services page */
+addEventListener('pageswap', (e) => {
+  if (!e.viewTransition || !e.activation?.entry?.url) return;
+  const to = new URL(e.activation.entry.url);
+  const pic = to.hash && document.querySelector(`.hang a[data-id="${to.hash.slice(1)}"] figure`);
+  if (pic) pic.style.viewTransitionName = 'garment';
+});
+addEventListener('pagereveal', async (e) => {
+  if (!e.viewTransition) return;
+  const row = location.hash && document.querySelector(`.row${location.hash}`);
+  if (!row) return;
+  row.classList.add('aos-animate', 'now');
+  const pic = row.querySelector('.pic');
+  pic.style.viewTransitionName = 'garment';
+  await e.viewTransition.finished;
+  pic.style.viewTransitionName = '';
+});
+addEventListener('pageshow', () => document.querySelectorAll('.hang figure').forEach((f) => { f.style.viewTransitionName = ''; }));
 
 /* Reveal */
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('aos-animate'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
