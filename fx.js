@@ -1,5 +1,5 @@
 /* مصبغة كان: motion and depth. The site works without this file; it only adds movement. */
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const soft = document.documentElement.classList.contains('soft'); // see app.js: same effects, no big movement
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -38,7 +38,7 @@ const tick = (now) => {
 /* Living photo: the picture gets depth, drifting steam and, for the washer, a turning drum */
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAG = `precision highp float;
-uniform sampler2D img,dep;uniform vec2 res,foc,ptr;uniform float ia,t,steam;uniform vec4 drum;
+uniform sampler2D img,dep;uniform vec2 res,foc,ptr;uniform float ia,t,spin,steam;uniform vec4 drum;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.;a*=.5;}return s;}
@@ -55,7 +55,7 @@ void main(){
     vec2 e=(q-drum.xy)/drum.zw;float l=length(e);
     if(l<1.){
       vec3 s=vec3(0.);
-      for(int i=0;i<6;i++){float a=-t*2.3-float(i)*.02;vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*e;s+=texture2D(img,drum.xy+r*drum.zw).rgb;}
+      for(int i=0;i<6;i++){float a=-spin-float(i)*.02;vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*e;s+=texture2D(img,drum.xy+r*drum.zw).rgb;}
       s/=6.;s*=.86+.3*smoothstep(.9,-.9,e.y);
       c=mix(c,s,smoothstep(1.,.88,l));
     }
@@ -99,7 +99,7 @@ async function livePhoto(el) {
   gl.uniform1i(u('img'), 0); gl.uniform1i(u('dep'), 1);
   gl.uniform1f(u('ia'), img.naturalWidth / img.naturalHeight);
   gl.uniform4fv(u('drum'), (el.dataset.drum || '0,0,0,0').split(',').map(Number));
-  const U = { res: u('res'), foc: u('foc'), ptr: u('ptr'), t: u('t'), steam: u('steam') };
+  const U = { res: u('res'), foc: u('foc'), ptr: u('ptr'), t: u('t'), spin: u('spin'), steam: u('steam') };
   const size = () => {
     const r = Math.min(devicePixelRatio || 1, 1.6);
     cv.width = Math.max(1, Math.round(el.clientWidth * r)); cv.height = Math.max(1, Math.round(el.clientHeight * r));
@@ -114,9 +114,11 @@ async function livePhoto(el) {
   let t0;
   job(el, (t) => {
     t0 ??= t;
-    gl.uniform1f(U.t, t - t0 + 20);
+    gl.uniform1f(U.t, (t - t0) * (soft ? 0.6 : 1) + 20);
+    gl.uniform1f(U.spin, (t - t0) * (soft ? 0.3 : 2.3));
     gl.uniform1f(U.steam, clamp((t - t0) / 2.2));
-    gl.uniform2f(U.ptr, fine ? ptr.x : Math.sin(t * 0.5) * 0.7, fine ? ptr.y : clamp(page.y / innerHeight) * 1.6);
+    if (soft) gl.uniform2f(U.ptr, 0, 0);
+    else gl.uniform2f(U.ptr, fine ? ptr.x : Math.sin(t * 0.5) * 0.7, fine ? ptr.y : clamp(page.y / innerHeight) * 1.6);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   });
   requestAnimationFrame(() => cv.classList.add('on'));
@@ -124,6 +126,7 @@ async function livePhoto(el) {
 
 /* Phone: turns toward the pointer on desktop, sways and leans with the scroll on touch */
 function phone(el) {
+  if (soft) return; // stays at its resting angle, the chat inside still plays
   const body = $('.ph', el);
   job(el, (t) => {
     const s = clamp(page.y / innerHeight);
@@ -168,10 +171,10 @@ function rail(box) {
       const s = st[i];
       const push = clamp(vx, -2400, 2400) * 0.026 + clamp(page.v, -2200, 2200) * 0.0042;
       s.v += ((push * s.g + Math.sin(t * 0.9 + i * 1.7) * 0.7 - s.a) * 42 - s.v * 3.4) * dt;
-      s.a = clamp(s.a + s.v * dt, -17, 17);
+      s.a = soft ? 0 : clamp(s.a + s.v * dt, -17, 17);
       const p = clamp((s.x - x + s.w / 2 - half) / half, -1.4, 1.4);
       const e = Math.sign(p) * Math.max(0, Math.abs(p) - 0.35);
-      c.style.transform = `perspective(1300px) translateZ(${(-Math.abs(e) * 190).toFixed(1)}px) rotateY(${(-e * 34).toFixed(2)}deg) rotateZ(${s.a.toFixed(2)}deg)`;
+      c.style.transform = `perspective(1300px) translateZ(${(-Math.abs(e) * (soft ? 60 : 190)).toFixed(1)}px) rotateY(${(-e * (soft ? 14 : 34)).toFixed(2)}deg) rotateZ(${s.a.toFixed(2)}deg)`;
       c.style.setProperty('--dim', (1 - Math.abs(e) * 0.45).toFixed(3));
     });
   });
@@ -255,31 +258,29 @@ $$('.svc-sec').forEach((box) => {
   const sc = $('.rail', box);
   const [back, fwd] = $$('.rail-btns button', box);
   const step = () => $('.hang', sc).offsetWidth + 28;
-  back.addEventListener('click', () => sc.scrollBy({ left: step(), behavior: calm ? 'auto' : 'smooth' }));
-  fwd.addEventListener('click', () => sc.scrollBy({ left: -step(), behavior: calm ? 'auto' : 'smooth' }));
+  back.addEventListener('click', () => sc.scrollBy({ left: step(), behavior: soft ? 'auto' : 'smooth' }));
+  fwd.addEventListener('click', () => sc.scrollBy({ left: -step(), behavior: soft ? 'auto' : 'smooth' }));
   const ends = () => { const p = Math.abs(sc.scrollLeft); back.disabled = p < 4; fwd.disabled = p > sc.scrollWidth - sc.clientWidth - 4; };
   sc.addEventListener('scroll', ends, { passive: true });
   new ResizeObserver(ends).observe(sc);
 });
 
-if (!calm) {
-  document.documentElement.classList.add('fx');
-  $$('[data-depth]').forEach((e) => livePhoto(e).catch(() => {}));
-  $$('.ph-wrap').forEach(phone);
-  $$('.svc-sec').forEach(rail);
-  $$('.story').forEach(story);
-  $$('.pic').forEach(drift);
-  $$('.rate blockquote').forEach(readout);
-  $$('[data-count]').forEach(count);
-  $$('.end').forEach((e) => new IntersectionObserver(([x], o) => { if (x.isIntersecting) { e.classList.add('lit'); o.disconnect(); } }, { threshold: 0.45 }).observe(e));
-  requestAnimationFrame(tick);
+document.documentElement.classList.add('fx');
+$$('[data-depth]').forEach((e) => livePhoto(e).catch(() => {}));
+$$('.ph-wrap').forEach(phone);
+$$('.svc-sec').forEach(rail);
+$$('.story').forEach(story);
+if (!soft) $$('.pic').forEach(drift);
+$$('.rate blockquote').forEach(readout);
+$$('[data-count]').forEach(count);
+$$('.end').forEach((e) => new IntersectionObserver(([x], o) => { if (x.isIntersecting) { e.classList.add('lit'); o.disconnect(); } }, { threshold: 0.45 }).observe(e));
+requestAnimationFrame(tick);
 
-  /* 3D ghutra: loaded only when the visitor gets near it */
-  const cloth = $('#cloth');
-  if (cloth) new IntersectionObserver(([e], o) => {
-    if (!e.isIntersecting) return;
-    o.disconnect();
-    import('./cloth.js').then((m) => m.mount(cloth, { job, page, fine })).catch(() => {});
-  }, { rootMargin: '900px' }).observe(cloth);
-}
-$$('.ph-wrap').forEach((e) => { if (calm) $('.chat', e).dataset.at = 5; else chat($('.chat', e)); });
+/* 3D ghutra: loaded only when the visitor gets near it */
+const cloth = $('#cloth');
+if (cloth) new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return;
+  o.disconnect();
+  import('./cloth.js').then((m) => m.mount(cloth, { job, page, fine, soft })).catch(() => {});
+}, { rootMargin: '900px' }).observe(cloth);
+$$('.ph-wrap').forEach((e) => chat($('.chat', e)));

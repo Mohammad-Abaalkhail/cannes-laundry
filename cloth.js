@@ -111,7 +111,7 @@ function puffMap() {
   return new T.CanvasTexture(c);
 }
 
-export function mount(el, { job, page, fine }) {
+export function mount(el, { job, page, fine, soft }) {
   const gl = new T.WebGLRenderer({ antialias: true, alpha: true });
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, LITE ? 1.75 : 2));
   gl.toneMapping = T.ACESFilmicToneMapping;
@@ -260,7 +260,7 @@ export function mount(el, { job, page, fine }) {
       const p = k * 3;
       if (pin[k]) { pos[p] = RIGHT - 0.02 - (U[k] - 0.02) * now.gather; pos[p + 1] = 0.012; pos[p + 2] = 0; continue; }
       const x = pos[p], y = pos[p + 1], z = pos[p + 2];
-      const w = now.wind * gust * h * h * 2.6 * Math.min(1, -y * 0.8 + 0.1);
+      const w = now.wind * (soft ? 0.35 : 1) * gust * h * h * 2.6 * Math.min(1, -y * 0.8 + 0.1);
       let fx = Math.sin(clock * 1.3 + y * 2.2) * 0.35 * w, fz = (Math.sin(clock * 1.9 + x * 3.1 + y * 1.7) + 0.5 * Math.sin(clock * 3.1 - x * 5.3 + y * 2.9)) * w;
       if (poke.on > 0.01) { const dx = x - poke.x, dy = y - poke.y, f = Math.exp(-(dx * dx + dy * dy) * 9) * poke.on; fx += poke.vx * f * h * 0.05; fz -= (Math.abs(poke.vx) + Math.abs(poke.vy)) * f * h * 0.05; }
       const keep = Math.max(now.memory, hold[k]);
@@ -323,7 +323,8 @@ export function mount(el, { job, page, fine }) {
     swayV += (-sway * 16 - swayV * 1.3 + T.MathUtils.clamp(page.v, -2500, 2500) * 0.0006) * dt;
     sway += swayV * dt;
     yaw += (wantYaw + Math.sin(t * 0.4) * 0.08 - yaw) * Math.min(1, dt * 2.4);
-    swing.rotation.set(0, yaw, sway * 0.5);
+    if (soft) swing.rotation.set(0, -0.2, 0);
+    else swing.rotation.set(0, yaw, sway * 0.5);
     geo.attributes.position.needsUpdate = true;
     geo.computeVertexNormals();
     layer();

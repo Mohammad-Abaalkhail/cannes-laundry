@@ -430,9 +430,47 @@ svg.i { width: 1.35em; height: 1.35em; flex: none; fill: none; stroke: currentCo
   .bar-m .btn { padding-inline: 8px; }
 }
 
+/* Without the script, respect the phone's setting fully */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js [data-aos], .b { opacity: 1; transform: none; }
-  .chat .typing { display: none; }
+  html:not(.js) { scroll-behavior: auto; }
+  html:not(.js) :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+}
+
+/* Soft motion: every effect is there, but things fade instead of flying, spinning or sliding */
+.soft { scroll-behavior: auto; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+.soft .hero-img img { animation: none; }
+.soft :is(.hero h1 .w, .hero .wrap > p, .hero .btns, .top h1, .top .lead, .ph-wrap) { animation-name: appear; }
+.soft [data-aos], .soft .row :is(.tag, h2, p, .more) { transform: none !important; }
+.soft .row .pic, .soft .split > .pic { clip-path: none !important; opacity: 0; transition: opacity 1.1s; }
+.soft .row.aos-animate .pic, .soft .split > .pic.aos-animate { opacity: 1; }
+.soft .deck figure { transform: none !important; opacity: 0; filter: none !important; transition: opacity .9s; }
+.soft .deck [data-pos="0"] { opacity: 1; }
+.soft .story .steps p { transition: opacity .7s; }
+.soft .b, .soft .typing { transform: none !important; }
+.soft .typing span { animation-name: blink; }
+@keyframes blink { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+.soft .end.lit img { animation: none; filter: none; transition: filter 2.2s ease-in-out; }
+.soft .mh { animation: appear .6s both; }
+.soft .mh.out { animation: appear .3s reverse both; }
+.soft .pop { animation: appear .35s; }
+.soft .hang:hover figure img { scale: none; }
+.soft .thumb { transition-duration: .25s; }
+.soft::view-transition-new(root) { animation-name: appear; }
+
+/* Motion switch */
+.motion { justify-self: start; min-height: 44px; padding: 8px 18px; border: 1px solid rgba(205, 166, 95, .34); border-radius: 6px; background: none; color: var(--on-mute); cursor: pointer; transition: color .25s, border-color .25s; }
+.motion:hover { color: var(--gold-hi); border-color: var(--gold); }
+.less { background: var(--coal-2); color: var(--on); font-size: .96rem; }
+.less .wrap { display: flex; align-items: center; gap: 6px 14px; min-height: 48px; }
+.less button { min-height: 44px; border: 0; background: none; color: var(--gold-hi); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.less [data-m="full"] { text-decoration: underline; text-underline-offset: 5px; padding: 0 4px; }
+.less [data-m="soft"] { display: grid; place-items: center; width: 44px; margin-inline: auto -12px; padding: 0; color: var(--on-mute); }
+.less button:hover { color: var(--on); }
+@media (max-width: 860px) {
+  .soft .nav { transform: none; clip-path: none; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
+  .soft.menu-open .nav { transform: none; clip-path: none; opacity: 1; transition: opacity .4s, visibility 0s; }
+  .soft .nav a { transform: none !important; }
+  .soft .bars i { transition: transform .2s, opacity .2s; }
+  .less { font-size: .92rem; }
 }

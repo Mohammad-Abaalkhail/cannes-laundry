@@ -1,6 +1,15 @@
 /* مصبغة كان: shared header, footer, service cards, starch picker and order builder */
 document.documentElement.classList.add('js');
 
+/* Motion: full, or soft for people whose phone asks for less of it. Soft keeps every effect but swaps
+   flying, spinning and sliding for fades. The visitor can switch, and the choice is remembered. */
+const LESS = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let picked = null;
+try { picked = localStorage.getItem('motion'); } catch { /* private browsing */ }
+const SOFT = picked ? picked === 'soft' : LESS;
+document.documentElement.classList.toggle('soft', SOFT);
+const setMotion = (m) => { try { localStorage.setItem('motion', m); } catch { /* still reloads */ } location.reload(); };
+
 const SHOP = {
   tel: '66841999',
   telShow: '6684 1999',
@@ -18,6 +27,7 @@ const SHOP = {
 const ICON = {
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8.300 18.800z"/><path d="M9 9.200c.2 3 2.800 5.600 5.800 5.800l1-1.700-2.100-1-.9.900a5 5 0 0 1-2-2l.9-.9-1-2.100z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
   check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
   tub: '<path d="M3 7l2 12h14l2-12"/><path d="M3 9c2-1.600 4-1.600 6 0s4 1.600 6 0 4-1.600 6 0"/>',
   iron: '<path d="M3 18h18l-2-9H9"/><path d="M3 18c0-4.500 3-6.500 7-6.500h9.500"/>',
@@ -75,12 +85,23 @@ document.body.insertAdjacentHTML('beforeend', `
     <li><a href="${wa('السلام عليكم')}">واتساب</a></li>
     <li><a href="${SHOP.insta}">انستقرام</a></li>
     <li><a href="${SHOP.tiktok}">تيك توك</a></li></ul></div>
+  <button class="motion" type="button">${SOFT ? 'شغّل الحركة الكاملة' : 'خفف الحركة'}</button>
   <p class="demo">هذا نموذج تصميم مقترح لمصبغة كان، ومو الموقع الرسمي للمصبغة.</p>
 </div></footer>
 <div class="bar-m">
   <a class="btn btn-wa" href="${wa('السلام عليكم، أبي أطلب استلام غسيل.')}">${icon('wa')}واتساب</a>
   <a class="btn btn-gold" href="tel:+965${SHOP.tel}">${icon('phone')}اتصل</a>
 </div>`);
+
+document.querySelector('.motion').addEventListener('click', () => setMotion(SOFT ? 'full' : 'soft'));
+if (LESS && !picked) {
+  document.querySelector('.scrim').insertAdjacentHTML('afterend', `<div class="less"><div class="wrap"><span>الحركة هادية حسب إعداد جهازك.</span><button type="button" data-m="full">شغّلها كاملة</button><button type="button" data-m="soft" aria-label="خلها هادية وسكر التنبيه">${icon('close')}</button></div></div>`);
+  document.querySelector('.less').addEventListener('click', (e) => {
+    const m = e.target.closest('button')?.dataset.m;
+    if (m === 'full') setMotion('full');
+    if (m === 'soft') { try { localStorage.setItem('motion', 'soft'); } catch { /* closes anyway */ } document.querySelector('.less').remove(); }
+  });
+}
 
 const burger = document.querySelector('.burger');
 const nav = document.querySelector('.nav');
@@ -91,7 +112,7 @@ const menu = (open) => {
 };
 burger.addEventListener('click', () => menu(burger.getAttribute('aria-expanded') !== 'true'));
 document.querySelector('.scrim').addEventListener('click', () => menu(false));
-nav.addEventListener('click', (e) => { if (e.target.closest('[aria-current]')) { e.preventDefault(); menu(false); scrollTo({ top: 0, behavior: 'smooth' }); } });
+nav.addEventListener('click', (e) => { if (e.target.closest('[aria-current]')) { e.preventDefault(); menu(false); scrollTo({ top: 0, behavior: SOFT ? 'auto' : 'smooth' }); } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { menu(false); burger.focus(); } });
 matchMedia('(min-width: 861px)').addEventListener('change', () => menu(false));
 addEventListener('pageshow', (e) => { if (e.persisted) menu(false); });
@@ -223,13 +244,13 @@ if (nowEl) {
 
 /* Page change: the picture you press travels to its place on the services page */
 addEventListener('pageswap', (e) => {
-  if (!e.viewTransition || !e.activation?.entry?.url) return;
+  if (SOFT || !e.viewTransition || !e.activation?.entry?.url) return;
   const to = new URL(e.activation.entry.url);
   const pic = to.hash && document.querySelector(`.hang a[data-id="${to.hash.slice(1)}"] figure`);
   if (pic) pic.style.viewTransitionName = 'garment';
 });
 addEventListener('pagereveal', async (e) => {
-  if (!e.viewTransition) return;
+  if (SOFT || !e.viewTransition) return;
   const row = location.hash && document.querySelector(`.row${location.hash}`);
   if (!row) return;
   row.classList.add('aos-animate', 'now');
