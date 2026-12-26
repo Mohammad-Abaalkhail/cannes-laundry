@@ -111,9 +111,9 @@ if (rows) {
 
 /* Small garments for the order rail */
 const WEAR = {
-  thobe: '<path d="M22 24l8-3 8 3 11 7-4 13-5-2v38H20V42l-5 2-4-13z" fill="#f4eee2"/><path d="M30 21v26M26 23l4 4 4-4" stroke="#b9ae9e"/>',
-  ghutra: '<path d="M10 27l20-7 20 7-4 40-8-5-8 8-8-8-8 5z" fill="#f4eee2"/><path d="M14 36l32 0M15 46h30M16 56h28M22 25v37M30 22v46M38 25v37" stroke="#a81f2b" stroke-width="2.4" stroke-dasharray="3 2.4"/>',
-  suit: '<path d="M21 24l9-3 9 3 11 6-3 34-7-1v9H20v-9l-7 1-3-34z" fill="#4a4f5c"/><path d="M24 23l6 18 6-18-6-2z" fill="#f4eee2"/><path d="M30 41v29M30 25v12" stroke="#cda65f"/>',
+  thobe: '<path d="M24 24l6-2 6 2 10 5 6 28-6 1.500-5-17V80H19V41.500l-5 17L8 57l6-28z" fill="#f7f2e8"/><path d="M26 23.500q4 4 8 0M30 26v20M33.500 36h4.500v5h-4.500z" stroke="#b9ae9e" stroke-width="1.3"/>',
+  ghutra: '<path d="M17 28l-8.500 9.500L44 76V28z" fill="#e4dfd6"/><path d="M17 28h27v30z" fill="#fdfbf7"/><path d="M17 28l27 30" stroke="#b9b1a4" stroke-width="1.300"/><path d="M12 37.500L43 71.500" stroke="#b9b1a4" stroke-width=".9" stroke-dasharray="2 1.600"/>',
+  suit: '<path d="M24 24l6-2 6 2 10 5 5 28-6 1-4-16v22H19V42l-4 16-6-1 5-28z" fill="#4a4f5c"/><path d="M25.500 23.500L30 42l4.500-18.500L30 22z" fill="#f7f2e8"/><path d="M30 26v13" stroke="#cda65f" stroke-width="2"/><path d="M30 42v22" stroke="#343843"/>',
   dress: '<path d="M22 24l5 3h6l5-3 1 18 12 34H9l12-34z" fill="#9c5a63"/><path d="M21 42h18M30 46v28M25 48l-6 26M35 48l6 26" stroke="#e2c282" stroke-width="1.2"/>',
   blanket: '<path d="M11 28q19-9 38 0v38H11z" fill="#8c8375"/><path d="M11 58h38M11 62h38M30 24v42" stroke="#5d564c"/>',
   carpet: '<path d="M13 28q17-7 34 0v40H13z" fill="#7a3a2b"/><path d="M18 33h24v28H18zM30 38l7 9-7 9-7-9z" stroke="#e2c282" fill="none"/><path d="M15 68v5M20 68v5M25 68v5M30 68v5M35 68v5M40 68v5M45 68v5" stroke="#eee7da"/>',
